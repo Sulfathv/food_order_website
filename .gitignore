@@ -1,0 +1,35 @@
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual Environment
+venv/
+env/
+.venv/
+*_venv/
+
+# Django
+*.log
+db.sqlite3
+staticfiles/
+
+# Environment and Secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded Media
+media/
+
+# IDE
+.vscode/
+.idea/
+
+# Windows
+Thumbs.db
+# Project virtual environment
+food_order_venv/
+
+# Database files
+*.sqlite3

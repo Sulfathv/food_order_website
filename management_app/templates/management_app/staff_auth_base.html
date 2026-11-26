@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Staff account recovery{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 12%,#e4f1e5 0,transparent 30%),linear-gradient(135deg,#f5f7f2,#edf3eb);font-family:Inter,Arial,sans-serif;color:#20352a}
+        .auth-card{width:min(100%,470px);padding:30px;border:1px solid #e1e9e1;border-radius:19px;background:#fff;box-shadow:0 18px 55px #193b2c12}
+        .auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:25px;color:#173e2c;text-decoration:none}
+        .auth-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:white;background:#087f5b;font-size:20px}
+        .auth-brand strong{display:block;font:700 1rem Georgia,serif}.auth-brand small{display:block;margin-top:3px;color:#9a702d;font-size:.56rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+        .auth-card h1{margin:0;font:600 1.7rem Georgia,serif}.auth-intro{margin:8px 0 21px;color:#748279;font-size:.82rem;line-height:1.6}
+        .auth-card label{margin-bottom:6px;color:#36483b;font-size:.75rem;font-weight:750}
+        .auth-card input{min-height:43px;border:1px solid #dce7dd;border-radius:9px}
+        .auth-card input:focus{border-color:#70aa87;box-shadow:0 0 0 .2rem #087f5b18}
+        .auth-card ul{padding-left:19px;color:#758279;font-size:.68rem;line-height:1.55}
+        .auth-submit{min-height:44px;border:0;border-radius:9px;color:white;background:#087f5b;font-size:.78rem;font-weight:800}
+        .auth-submit:hover{color:white;background:#066747}.auth-link{color:#087f5b;font-size:.75rem;font-weight:750;text-decoration:none}.auth-link:hover{text-decoration:underline}
+        @media(max-width:480px){.auth-card{padding:23px 19px;border-radius:15px}.auth-card h1{font-size:1.5rem}}
+    </style>
+</head>
+<body>
+    <main class="auth-card">
+        <a class="auth-brand" href="{% url 'management_app:staff_login' %}"><span class="auth-mark">✦</span><span><strong>Verdant Table</strong><small>Staff account</small></span></a>
+        {% block content %}{% endblock %}
+        <script>document.querySelectorAll('.auth-card input').forEach(input=>input.classList.add('form-control'));</script>
+    </main>
+</body>
+</html>

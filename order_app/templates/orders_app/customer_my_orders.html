@@ -1,0 +1,186 @@
+{% extends 'management_app/customer_base.html' %}
+
+{% block title %}Track your orders | Verde &amp; Thyme{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<style>
+    :root { --track-green:#08704f; --track-ink:#202820; --track-muted:#758075; --track-line:#e7ebe4; --track-serif:"Playfair Display",Georgia,serif; --track-sans:"Plus Jakarta Sans",Inter,"Segoe UI",sans-serif; }
+    body { background:#faf9f5; color:var(--track-ink); font-family:var(--track-sans); }
+    .tracking-page { max-width:1080px; padding-bottom:60px!important; }
+    .tracking-header { display:flex; align-items:center; justify-content:space-between; padding:19px 0; border-bottom:1px solid var(--track-line); }
+    .tracking-brand { display:flex; align-items:center; gap:10px; color:var(--track-green); text-decoration:none; }
+    .tracking-brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:50% 50% 45% 14%; color:#fff; background:var(--track-green); font-size:18px; transform:rotate(-7deg); }
+    .tracking-brand-name { display:block; font:700 1.12rem/1 var(--track-serif); }
+    .tracking-brand-caption { display:block; margin-top:4px; color:#98713b; font-size:.55rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .tracking-header a.back-menu { color:var(--track-green); font-size:.82rem; font-weight:750; text-decoration:none; }
+    .tracking-heading { padding:38px 0 23px; }
+    .tracking-kicker { display:block; margin-bottom:8px; color:#98713b; font-size:.65rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    .tracking-heading h1 { font:600 clamp(2.1rem,4vw,3.1rem)/1.08 var(--track-serif); letter-spacing:-.04em; margin:0 0 8px; }
+    .tracking-heading p { color:var(--track-muted); margin:0; font-size:.91rem; }
+    .lookup-card,.order-card { border:1px solid var(--track-line); border-radius:18px; background:white; box-shadow:0 8px 26px #20342008; }
+    .lookup-card { padding:22px 24px; margin-bottom:25px; }
+    .lookup-card .form-label { color:#34463a; font-size:.84rem; font-weight:750!important; }
+    .lookup-card .form-control { min-height:51px; border-color:#e0e7df; border-radius:11px 0 0 11px; padding:.7rem .9rem; font-family:var(--track-sans); }
+    .lookup-card .form-control:focus { border-color:#8daf99; box-shadow:0 0 0 .2rem #08704f18; }
+    .lookup-btn { border-radius:0 11px 11px 0; background:var(--track-green); border-color:var(--track-green); font-family:var(--track-sans); font-weight:750; padding-inline:20px; }
+    .lookup-btn:hover { background:#05563e; border-color:#05563e; }
+    .order-card { padding:22px 24px; margin-bottom:16px; }
+    .order-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    .order-number { font-weight:800; font-size:1.08rem; margin:0 0 4px; }
+    .order-date { color:var(--track-muted); font-size:.77rem; }
+    .status-badge { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:99px; font-size:.83rem; font-weight:750; }
+    .status-dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
+    .status-pending { color:#93610d; background:#fff4d8; }
+    .status-preparing { color:#175c8a; background:#e6f3fc; }
+    .status-ready,.status-served { color:#24623c; background:#e7f4e9; }
+    .status-cancelled { color:#a13b38; background:#fce9e8; }
+    .progress-wrap { display:flex; align-items:flex-start; margin:24px 0 18px; }
+    .progress-step { position:relative; flex:1; text-align:center; color:#9aa39a; font-size:.76rem; font-weight:650; }
+    .progress-step:not(:last-child)::after { content:''; position:absolute; top:12px; left:calc(50% + 15px); right:calc(-50% + 15px); height:2px; background:#e7ece6; }
+    .progress-step.done:not(:last-child)::after { background:#73a885; }
+    .step-icon { position:relative; z-index:1; display:grid; place-items:center; width:26px; height:26px; margin:0 auto 7px; border:2px solid #e1e7df; border-radius:50%; background:white; font-size:.76rem; }
+    .progress-step.done { color:#26734d; }
+    .progress-step.done .step-icon { color:white; border-color:#26734d; background:#26734d; }
+    .progress-step.current .step-icon { box-shadow:0 0 0 4px #ddefe2; }
+    .order-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:15px; border-top:1px solid #eef1ec; color:#647064; font-size:.8rem; }
+    .order-meta strong { color:var(--track-ink); }
+    .order-meta a { color:var(--track-green)!important; }
+    .empty-state { padding:34px 25px; border:1px dashed #ccd8cb; border-radius:16px; background:#fff; color:var(--track-muted); text-align:center; }
+    .empty-state .material-symbols-outlined { display:block; margin-bottom:8px; color:var(--track-green); font-size:30px; }
+    .cancel-notice { position:fixed; z-index:1080; top:50%; left:50%; width:min(520px, calc(100vw - 32px)); margin:0; transform:translate(-50%,-50%); box-shadow:0 16px 48px #17251c38; }
+    .cancel-confirm-backdrop { position:fixed; inset:0; z-index:1090; display:grid; place-items:center; padding:20px; background:#15221ab3; }
+    .cancel-confirm-backdrop[hidden] { display:none; }
+    .cancel-confirm-dialog { width:min(440px,100%); padding:26px; border-radius:18px; background:#fff; box-shadow:0 22px 70px #0004; }
+    .cancel-confirm-dialog h2 { margin:0 0 9px; font:600 1.45rem/1.2 var(--track-serif); }
+    .cancel-confirm-dialog p { margin:0; color:var(--track-muted); }
+    .cancel-confirm-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:24px; }
+    .cancel-confirm-actions button { min-height:42px; padding:8px 16px; border-radius:10px; font:700 .9rem var(--track-sans); }
+    .cancel-confirm-back { border:1px solid var(--track-line); background:#fff; color:var(--track-ink); }
+    .cancel-confirm-submit { border:0; background:#b32635; color:white; }
+    @media(max-width:575px) { .tracking-page { padding-inline:17px; } .tracking-header { padding:15px 0; } .tracking-heading { padding:28px 0 19px; } .lookup-card { padding:16px; } .lookup-card .input-group { display:flex; flex-direction:column; gap:8px; } .lookup-card .form-control,.lookup-btn { width:100%; border-radius:10px; } .order-card { padding:17px; } .progress-step { font-size:.62rem; } .order-meta { align-items:flex-start; flex-direction:column; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="container tracking-page pb-5">
+    <header class="tracking-header"><a class="tracking-brand" href="{% url 'order_app:customer_food_order' %}"><span class="tracking-brand-mark" aria-hidden="true">✦</span><span><span class="tracking-brand-name">Verde &amp; Thyme</span><span class="tracking-brand-caption">Culinary provenance</span></span></a><a class="back-menu" href="{% url 'order_app:customer_food_order' %}">← Back to menu</a></header>
+    <div class="tracking-heading"><span class="tracking-kicker">Your table, thoughtfully served</span><h1>Track your orders</h1><p>Enter your registered phone number to check the latest order status.</p></div>
+    <section class="lookup-card">
+        <form method="POST">{% csrf_token %}
+            <label for="phone" class="form-label fw-semibold">Registered phone number</label>
+            <div class="input-group"><input id="phone" type="tel" name="phone" class="form-control" placeholder="Enter your phone number" value="{{ phone }}" autocomplete="tel" inputmode="tel" required><button class="btn btn-success lookup-btn" type="submit">Find my orders <span aria-hidden="true">→</span></button></div>
+        </form>
+    </section>
+    
+    {% if cancel_message %}
+    <div class="alert alert-info alert-dismissible fade show cancel-notice" role="alert">
+        {{ cancel_message }}
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"></button>
+    </div>
+{% endif %}
+    {% if phone %}
+        {% if orders %}
+            {% for order in orders %}
+                <article class="order-card">
+                    <div class="order-top">
+                        <div><h2 class="order-number">Order {{ order.order_number }}</h2><div class="order-date">{{ order.order_date|date:"d M Y, h:i A" }}</div></div>
+                        <span class="status-badge status-{{ order.status|lower }}"><span class="status-dot"></span>{{ order.status }}</span>
+                    </div>
+                    {% if order.status == 'Cancelled' %}
+                        <div class="alert alert-danger py-2 mt-3 mb-0">This order was cancelled. Please contact the restaurant if you need help.</div>
+                    {% else %}
+                        <div class="progress-wrap" aria-label="Order progress: {{ order.status }}">
+                            {% with current=order.status %}
+                            <div class="progress-step {% if current == 'Pending' or current == 'Preparing' or current == 'Ready' or current == 'Served' %}done current{% endif %}"><div class="step-icon">{% if current == 'Pending' or current == 'Preparing' or current == 'Ready' or current == 'Served' %}✓{% else %}1{% endif %}</div>Received</div>
+                            <div class="progress-step {% if current == 'Preparing' or current == 'Ready' or current == 'Served' %}done{% endif %} {% if current == 'Preparing' %}current{% endif %}"><div class="step-icon">{% if current == 'Preparing' or current == 'Ready' or current == 'Served' %}✓{% else %}2{% endif %}</div>Preparing</div>
+                            <div class="progress-step {% if current == 'Ready' or current == 'Served' %}done{% endif %} {% if current == 'Ready' %}current{% endif %}"><div class="step-icon">{% if current == 'Ready' or current == 'Served' %}✓{% else %}3{% endif %}</div>Ready</div>
+                            <div class="progress-step {% if current == 'Served' %}done current{% endif %}"><div class="step-icon">{% if current == 'Served' %}✓{% else %}4{% endif %}</div>Served</div>
+                            {% endwith %}
+                        </div>
+                    {% endif %}
+
+{% if order.status == 'Pending' %}
+
+    <form method="POST"
+          action="{% url 'order_app:customer_my_orders' %}"
+          class="mt-3">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="action" value="cancel">
+
+        <input type="hidden"
+               name="order_id"
+               value="{{ order.id }}">
+
+        <input type="hidden"
+               name="phone"
+               value="{{ phone }}">
+
+        <button type="button" class="btn btn-danger js-cancel-order">
+
+            Cancel Order
+
+        </button>
+
+    </form>
+
+{% endif %}
+
+                    <div class="order-meta"><span>{% if order.table %}{{ order.table }}{% else %}Takeaway{% endif %} · {{ order.items.count }} item{{ order.items.count|pluralize }}</span><span>Total <strong>₹{{ order.total_amount }}</strong></span><a class="link-success fw-semibold text-decoration-none" href="{% url 'order_app:customer_bill' order.id %}">View order details →</a></div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>No orders found for that phone number. Please check the number and try again.</div>
+        {% endif %}
+    {% endif %}
+</main>
+<div class="cancel-confirm-backdrop" id="cancelConfirm" hidden>
+    <section class="cancel-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="cancelConfirmTitle" aria-describedby="cancelConfirmText">
+        <h2 id="cancelConfirmTitle">Cancel this order?</h2>
+        <p id="cancelConfirmText">Are you sure you want to cancel this order?</p>
+        <div class="cancel-confirm-actions">
+            <button type="button" class="cancel-confirm-back" id="cancelConfirmBack">Keep order</button>
+            <button type="button" class="cancel-confirm-submit" id="cancelConfirmSubmit">Yes, cancel</button>
+        </div>
+    </section>
+</div>
+<script>
+(() => {
+    const modal = document.getElementById('cancelConfirm');
+    const keepButton = document.getElementById('cancelConfirmBack');
+    const confirmButton = document.getElementById('cancelConfirmSubmit');
+    let activeForm = null;
+
+    document.querySelectorAll('.js-cancel-order').forEach((button) => {
+        button.addEventListener('click', () => {
+            activeForm = button.closest('form');
+            modal.hidden = false;
+            keepButton.focus();
+        });
+    });
+
+    const closeModal = () => {
+        modal.hidden = true;
+        activeForm = null;
+    };
+    keepButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (!modal.hidden && event.key === 'Escape') closeModal();
+    });
+    confirmButton.addEventListener('click', () => {
+        if (activeForm) activeForm.submit();
+    });
+})();
+</script>
+{% endblock %}

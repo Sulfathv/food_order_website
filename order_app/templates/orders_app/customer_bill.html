@@ -1,0 +1,122 @@
+{% extends 'management_app/customer_base.html' %}
+
+{% block title %}Order bill | Verde &amp; Thyme{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<style>
+    :root { --bill-green:#08704f; --bill-ink:#202820; --bill-muted:#748078; --bill-line:#e7ebe4; --bill-serif:"Playfair Display",Georgia,serif; --bill-sans:"Plus Jakarta Sans",Inter,"Segoe UI",sans-serif; }
+    body { background:#faf9f5; color:var(--bill-ink); font-family:var(--bill-sans); }
+    .bill-page { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+    .bill-topbar { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:0 0 17px; border-bottom:1px solid var(--bill-line); }
+    .bill-brand { display:flex; align-items:center; gap:10px; color:var(--bill-green); text-decoration:none; }
+    .bill-brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:50% 50% 45% 14%; color:#fff; background:var(--bill-green); font-size:18px; transform:rotate(-7deg); }
+    .bill-brand-name { display:block; font:700 1.1rem/1 var(--bill-serif); }
+    .bill-brand-caption { display:block; margin-top:4px; color:#98713b; font-size:.54rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .bill-back { color:var(--bill-green); font-size:.8rem; font-weight:750; text-decoration:none; }
+    .bill-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; padding:31px 0 20px; }
+    .bill-eyebrow { margin:0 0 6px; color:#98713b; font-size:.64rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    .bill-heading h1 { margin:0; font:600 clamp(2rem,4vw,2.8rem)/1.12 var(--bill-serif); letter-spacing:-.035em; }
+    .bill-order-number { margin:7px 0 0; color:var(--bill-muted); font-size:.82rem; }
+    .bill-order-number strong { color:#34463a; }
+    .bill-statuses { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+    .bill-pill { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border-radius:99px; font-size:.7rem; font-weight:800; }
+    .bill-pill .material-symbols-outlined { font-size:16px; }
+    .status-pending { color:#8b610e; background:#fff3d6; }
+    .status-preparing { color:#175c8a; background:#e6f3fc; }
+    .status-ready,.status-served { color:#24623c; background:#e7f4e9; }
+    .status-cancelled { color:#a13b38; background:#fce9e8; }
+    .payment-pending { color:#8b610e; background:#fff3d6; }
+    .payment-paid { color:#24623c; background:#e7f4e9; }
+    .payment-partial { color:#175c8a; background:#e6f3fc; }
+    .bill-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; align-items:start; gap:18px; }
+    .bill-main-column { display:flex; flex-direction:column; gap:16px; }
+    .bill-card,.bill-summary { border:1px solid var(--bill-line); border-radius:16px; background:#fff; box-shadow:0 8px 25px #20342008; }
+    .bill-card-head { padding:17px 20px 13px; border-bottom:1px solid #eef1ec; }
+    .bill-card-head h2 { margin:0; font-size:.96rem; font-weight:800; }
+    .bill-card-head p { margin:4px 0 0; color:var(--bill-muted); font-size:.72rem; }
+    .bill-customer-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:17px 20px; }
+    .bill-info-label { display:block; margin-bottom:5px; color:#8a938a; font-size:.62rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .bill-info-value { color:#304237; font-size:.78rem; font-weight:700; overflow-wrap:anywhere; }
+    .bill-table-wrap { padding:0 18px 10px; }
+    .bill-table { margin:0; --bs-table-bg:transparent; }
+    .bill-table thead th { padding:12px 8px; color:#849087; border-color:#e8ece6; font-size:.62rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; white-space:nowrap; }
+    .bill-table tbody td { padding:14px 8px; color:#435047; border-color:#edf0eb; font-size:.78rem; vertical-align:middle; }
+    .bill-table .dish-name { color:#28392e; font-weight:750; }
+    .bill-table .line-total { color:#28392e; font-weight:800; white-space:nowrap; }
+    .bill-summary { position:sticky; top:20px; overflow:hidden; }
+    .summary-top { padding:19px 20px 16px; color:#fff; background:linear-gradient(140deg,#0b694b,#064d38); }
+    .summary-top small { display:block; color:#c5ded0; font-size:.62rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .summary-top strong { display:block; margin-top:8px; font:600 1.85rem/1.1 var(--bill-serif); }
+    .summary-content { padding:17px 20px 19px; }
+    .summary-row { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#6e7b71; font-size:.73rem; }
+    .summary-row + .summary-row { margin-top:12px; }
+    .summary-row strong { color:#34463a; font-weight:750; }
+    .summary-divider { margin:16px 0; border-top:1px solid var(--bill-line); }
+    .summary-total { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#34463a; font-size:.78rem; font-weight:800; }
+    .summary-total strong { color:var(--bill-green); font-size:.96rem; }
+    .bill-actions { display:flex; flex-direction:column; gap:9px; margin-top:18px; }
+    .bill-action { display:flex; min-height:42px; align-items:center; justify-content:center; gap:8px; border-radius:10px; font-size:.73rem; font-weight:800; text-decoration:none; }
+    .bill-action-primary { border:1px solid var(--bill-green); color:#fff; background:var(--bill-green); }
+    .bill-action-primary:hover { color:white; background:#05563e; }
+    .bill-action-secondary { border:1px solid #dce6dc; color:#3d5947; background:white; }
+    .bill-action-secondary:hover { color:var(--bill-green); background:#f3f7f2; }
+    @media(max-width:800px) { .bill-layout { grid-template-columns:1fr; } .bill-summary { position:static; grid-row:1; } }
+    @media(max-width:575px) { .bill-page { padding:15px 16px 35px; } .bill-heading { align-items:start; flex-direction:column; gap:13px; padding:25px 0 17px; } .bill-statuses { justify-content:flex-start; } .bill-customer-grid { grid-template-columns:1fr 1fr; padding:15px; } .bill-card-head { padding-inline:15px; } .bill-table-wrap { padding-inline:10px; } .bill-table thead th,.bill-table tbody td { padding-inline:6px; font-size:.68rem; } }
+    @media print { body { background:white; } .bill-page { max-width:none; padding:0; } .bill-topbar,.bill-actions { display:none!important; } .bill-layout { grid-template-columns:1fr 260px; } .bill-summary { position:static; box-shadow:none; } .bill-card,.bill-summary { box-shadow:none; break-inside:avoid; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="bill-page">
+    <header class="bill-topbar">
+        <a class="bill-brand" href="{% url 'order_app:customer_food_order' %}"><span class="bill-brand-mark" aria-hidden="true">✦</span><span><span class="bill-brand-name">Verde &amp; Thyme</span><span class="bill-brand-caption">Culinary provenance</span></span></a>
+        <a class="bill-back" href="{% url 'order_app:customer_my_orders' %}">← Track my orders</a>
+    </header>
+
+    <section class="bill-heading" aria-labelledby="bill-title">
+        <div><p class="bill-eyebrow">Thank you for dining with us</p><h1 id="bill-title">Your restaurant bill</h1><p class="bill-order-number">Order <strong>{{ order.order_number }}</strong> · {{ order.order_date|date:"d M Y, h:i A" }}</p></div>
+        <div class="bill-statuses">
+            <span class="bill-pill status-{{ order.status|lower }}"><span class="material-symbols-outlined" aria-hidden="true">{% if order.status == 'Ready' or order.status == 'Served' %}check_circle{% elif order.status == 'Cancelled' %}cancel{% elif order.status == 'Preparing' %}soup_kitchen{% else %}schedule{% endif %}</span>{{ order.status }}</span>
+            <span class="bill-pill payment-{{ order.payment_status|lower }}"><span class="material-symbols-outlined" aria-hidden="true">payments</span>{{ order.payment_status }}</span>
+        </div>
+    </section>
+
+    <div class="bill-layout">
+        <div class="bill-main-column">
+            <section class="bill-card" aria-labelledby="customer-info-title">
+                <div class="bill-card-head"><h2 id="customer-info-title">Customer details</h2><p>Information attached to this order.</p></div>
+                <div class="bill-customer-grid">
+                    <div><span class="bill-info-label">Name</span><span class="bill-info-value">{{ order.customer.customer_name }}</span></div>
+                    <div><span class="bill-info-label">Phone</span><span class="bill-info-value">{{ order.customer.phone }}</span></div>
+                    <div><span class="bill-info-label">Dining option</span><span class="bill-info-value">{% if order.table %}{{ order.table }}{% else %}Takeaway{% endif %}</span></div>
+                </div>
+            </section>
+
+            <section class="bill-card" aria-labelledby="ordered-items-title">
+                <div class="bill-card-head"><h2 id="ordered-items-title">Ordered items</h2><p>{{ items|length }} item{{ items|length|pluralize }} prepared for your table.</p></div>
+                <div class="table-responsive bill-table-wrap">
+                    <table class="table bill-table align-middle">
+                        <thead><tr><th scope="col">Dish</th><th scope="col" class="text-center">Qty</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Subtotal</th></tr></thead>
+                        <tbody>{% for item in items %}<tr><td class="dish-name">{{ item.food_item.food_name }}</td><td class="text-center">{{ item.quantity }}</td><td class="text-end text-nowrap">₹{{ item.unit_price }}</td><td class="text-end line-total">₹{{ item.subtotal }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="bill-summary" aria-label="Bill summary">
+            <div class="summary-top"><small>Amount due</small><strong>₹{{ total_amount }}</strong></div>
+            <div class="summary-content">
+                <div class="summary-row"><span>Order number</span><strong>{{ order.order_number }}</strong></div>
+                <div class="summary-row"><span>Items</span><strong>{{ items|length }} item{{ items|length|pluralize }}</strong></div>
+                <div class="summary-row"><span>Payment status</span><strong>{{ order.payment_status }}</strong></div>
+                <div class="summary-divider"></div>
+                <div class="summary-total"><span>Grand total</span><strong>₹{{ total_amount }}</strong></div>
+                <div class="bill-actions"><a class="bill-action bill-action-primary" href="{% url 'order_app:customer_my_orders' %}"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>Track this order</a><button class="bill-action bill-action-secondary" type="button" onclick="window.print()"><span class="material-symbols-outlined" aria-hidden="true">print</span>Print bill</button></div>
+            </div>
+        </aside>
+    </div>
+</main>
+{% endblock %}

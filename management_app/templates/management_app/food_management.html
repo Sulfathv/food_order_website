@@ -1,0 +1,205 @@
+{% extends "management_app/base.html" %}
+{% block title %}Food & Menu Management{% endblock %}
+
+{% block content %}
+<style>
+    .menu-page { --menu-ink:#18251d; --menu-muted:#718077; --menu-green:#087f5b; --menu-line:#e8eee9; color:var(--menu-ink); }
+    .menu-heading { padding:23px 25px; border:1px solid var(--menu-line); border-radius:17px; background:#fff; box-shadow:0 4px 18px #173b3207; }
+    .menu-heading h1 { margin:0; font-size:clamp(1.55rem,3vw,2rem); font-weight:750; letter-spacing:-.04em; }
+    .menu-heading p { margin:6px 0 0; color:var(--menu-muted); }
+    .menu-add-btn { border:0; border-radius:10px; padding:11px 17px; background:var(--menu-green); font-weight:700; }
+    .menu-add-btn:hover { background:#066747; }
+    .menu-signature-btn { border:1px solid #c9ded1!important; color:var(--menu-green)!important; background:#fff!important; }
+    .menu-signature-btn:hover { color:#fff!important; background:var(--menu-green)!important; }
+    .menu-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:16px 0; }
+    .menu-stat { display:flex; align-items:center; gap:13px; padding:16px 18px; border:1px solid var(--menu-line); border-radius:15px; background:white; }
+    .menu-stat-icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:13px; color:#087f5b; background:#e7f5ed; font-size:18px; }
+    .menu-stat small { display:block; color:var(--menu-muted); font-size:.8rem; }
+    .menu-stat strong { display:block; margin-top:2px; font-size:1.25rem; }
+    .menu-panel { overflow:hidden; border:1px solid var(--menu-line); border-radius:17px; background:white; box-shadow:0 4px 18px #173b3207; }
+    .menu-panel-head { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:20px 22px 14px; }
+    .menu-panel-head h2 { font-size:1.08rem; font-weight:750; margin:0; }
+    .menu-panel-head p { color:var(--menu-muted); font-size:.83rem; margin:4px 0 0; }
+    .menu-toolbar { display:grid; grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(150px,1fr)); gap:10px; padding:0 22px 18px; }
+    .menu-toolbar .form-control,.menu-toolbar .form-select { min-height:41px; border-color:#e1e9e2; border-radius:10px; font-size:.88rem; }
+    .menu-table-wrap { border-top:1px solid #eff2ef; }
+    .menu-table { margin:0; min-width:860px; }
+    .menu-table thead th { padding:12px 16px; background:#f5f8f5; color:#6b7b70; border-bottom:1px solid var(--menu-line); font-size:.72rem; font-weight:750; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; }
+    .menu-table tbody td { padding:13px 16px; border-color:#eff2ef; vertical-align:middle; font-size:.88rem; }
+    .menu-food { display:flex; align-items:center; gap:12px; min-width:210px; }
+    .menu-food img,.menu-food-placeholder { width:48px; height:48px; flex:0 0 48px; border-radius:12px; object-fit:cover; background:#edf3ee; }
+    .menu-food-placeholder { display:grid; place-items:center; color:#54806a; font-size:19px; }
+    .menu-food-name { display:block; color:#1b2b20; font-weight:700; }
+    .signature-badge { display:inline-flex; margin-left:7px; padding:3px 7px; border-radius:99px; color:#78581e; background:#fff4d9; font-size:.62rem; font-weight:800; vertical-align:middle; }
+    .menu-food-desc { display:block; max-width:220px; overflow:hidden; color:#7a877e; font-size:.75rem; text-overflow:ellipsis; white-space:nowrap; }
+    .category-chip { display:inline-flex; padding:5px 9px; border-radius:99px; background:#eff5f0; color:#426b53; font-size:.75rem; font-weight:650; white-space:nowrap; }
+    .portion-prices { display:flex; gap:9px; color:#66756a; font-size:.75rem; white-space:nowrap; }
+    .portion-prices b { color:#37483c; font-weight:700; }
+    .single-price { font-weight:750; white-space:nowrap; }
+    .availability-pill { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border-radius:99px; font-size:.75rem; font-weight:700; white-space:nowrap; }
+    .availability-pill::before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }
+    .available { color:#167344; background:#e8f6ed; }
+    .unavailable { color:#9b5c13; background:#fff3df; }
+    .menu-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+    .menu-action-btn { display:grid; place-items:center; width:34px; height:34px; border:1px solid #e5ebe6; border-radius:9px; background:white; color:#526359; }
+    .menu-action-btn:hover { color:var(--menu-green); background:#f1f8f3; }
+    .menu-empty { padding:42px 20px!important; color:var(--menu-muted); text-align:center; }
+    @media(max-width:700px) { .menu-stats { grid-template-columns:1fr; gap:9px; } .menu-toolbar { grid-template-columns:1fr; padding-inline:15px; } .menu-panel-head { padding-inline:15px; } .menu-heading { padding:18px; } }
+</style>
+
+<div class="menu-page">
+    <div class="menu-heading d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div><h1>Food &amp; Menu Management</h1><p>Manage your restaurant dishes, prices and availability.</p></div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn menu-add-btn menu-signature-btn" type="button" data-bs-toggle="modal" data-bs-target="#chefSignatureModal"><i class="fa-solid fa-star me-2"></i>Add Chef’s Signature</button>
+            <a class="btn btn-success menu-add-btn" href="{% url 'management_app:add_food' %}"><i class="fa-solid fa-plus me-2"></i>Add New Food</a>
+        </div>
+    </div>
+
+    {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mt-3 mb-0" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+
+    <div class="menu-stats">
+        <div class="menu-stat"><div class="menu-stat-icon"><i class="fa-solid fa-utensils"></i></div><div><small>Total menu items</small><strong>{{ foods|length }}</strong></div></div>
+        <div class="menu-stat"><div class="menu-stat-icon"><i class="fa-solid fa-circle-check"></i></div><div><small>Available now</small><strong>{{ available_foods }}</strong></div></div>
+        <div class="menu-stat"><div class="menu-stat-icon"><i class="fa-solid fa-layer-group"></i></div><div><small>Active categories</small><strong>{{ categories|length }}</strong></div></div>
+    </div>
+
+    <section class="menu-panel">
+        <div class="menu-panel-head"><div><h2>Menu catalog</h2><p>Search and filter your current menu items.</p></div><span class="category-chip"><span id="visible-count">{{ foods|length }}</span>&nbsp; dishes</span></div>
+        <div class="menu-toolbar">
+            <input id="menu-search" type="search" class="form-control" placeholder="Search dish name or description…" aria-label="Search menu">
+            <select id="category-filter" class="form-select" aria-label="Filter by category"><option value="all">All categories</option>{% for category in filter_categories %}<option value="{{ category.id }}">{{ category.category_name }}</option>{% endfor %}</select>
+            <select id="availability-filter" class="form-select" aria-label="Filter by availability"><option value="all">All availability</option><option value="available">Available only</option><option value="unavailable">Unavailable only</option></select>
+        </div>
+        <div class="table-responsive menu-table-wrap">
+            <table class="table menu-table align-middle">
+                <thead><tr><th>Dish</th><th>Category</th><th>Portion prices</th><th>Single price</th><th>Availability</th><th class="text-end">Actions</th></tr></thead>
+                <tbody id="menu-rows">
+                    {% for food in foods %}
+                    <tr class="menu-row" data-category="{{ food.category_id }}" data-availability="{% if food.is_available %}available{% else %}unavailable{% endif %}" data-search="{{ food.food_name|lower }} {{ food.description|lower }}">
+                        <td><div class="menu-food">{% if food.food_image %}<img src="{{ food.food_image.url }}" alt="{{ food.food_name }}" loading="lazy">{% else %}<div class="menu-food-placeholder"><i class="fa-solid fa-bowl-food"></i></div>{% endif %}<div><span class="menu-food-name">{{ food.food_name }}{% if food.is_chef_signature %}<span class="signature-badge">Chef’s Signature</span>{% endif %}</span><span class="menu-food-desc">{{ food.description|default:'No description added' }}</span></div></div></td>
+                        <td><span class="category-chip">{{ food.category.category_name }}</span></td>
+                        <td><div class="portion-prices">
+                            <span>Q <b>{% for variant in food.variants.all %}{% if variant.portion == 'Quarter' %}₹{{ variant.price }}{% endif %}{% endfor %}</b></span>
+                            <span>H <b>{% for variant in food.variants.all %}{% if variant.portion == 'Half' %}₹{{ variant.price }}{% endif %}{% endfor %}</b></span>
+                            <span>F <b>{% for variant in food.variants.all %}{% if variant.portion == 'Full' %}₹{{ variant.price }}{% endif %}{% endfor %}</b></span>
+                        </div></td>
+                        <td class="single-price">{% if food.price %}₹{{ food.price }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                        <td><span class="availability-pill {% if food.is_available %}available{% else %}unavailable{% endif %}">{% if food.is_available %}Available{% else %}Unavailable{% endif %}</span></td>
+                        <td><div class="menu-actions">
+                            <button type="button" class="menu-action-btn" title="Edit {{ food.food_name }}" aria-label="Edit {{ food.food_name }}" data-bs-toggle="modal" data-bs-target="#editFoodModal{{ food.id }}"><i class="fa-solid fa-pen"></i></button>
+                            <form method="POST" action="{% url 'management_app:toggle_food_availability' food.id %}" class="d-inline">{% csrf_token %}<button type="submit" class="menu-action-btn" title="{% if food.is_available %}Mark unavailable{% else %}Mark available{% endif %}" aria-label="Toggle availability for {{ food.food_name }}"><i class="fa-solid {% if food.is_available %}fa-eye-slash{% else %}fa-eye{% endif %}"></i></button></form>
+                            <form method="POST" action="{% url 'management_app:delete_food' food.id %}" class="d-inline" onsubmit="return confirm('Delete {{ food.food_name|escapejs }} from the menu?');">{% csrf_token %}<button type="submit" class="menu-action-btn text-danger" title="Delete {{ food.food_name }}" aria-label="Delete {{ food.food_name }}"><i class="fa-solid fa-trash"></i></button></form>
+                        </div></td>
+                    </tr>
+                    {% empty %}<tr><td class="menu-empty" colspan="6"><i class="fa-solid fa-bowl-food fs-3 d-block mb-2"></i>Your menu is empty. Add your first dish to get started.</td></tr>{% endfor %}
+                    <tr id="no-filter-results" hidden><td class="menu-empty" colspan="6">No dishes match these filters.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="modal fade" id="chefSignatureModal" tabindex="-1" aria-labelledby="chefSignatureTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <form method="POST" enctype="multipart/form-data">{% csrf_token %}
+            <input type="hidden" name="action" value="add_food">
+            <input type="hidden" name="is_chef_signature" value="on">
+            <div class="modal-header"><div><h2 class="modal-title fs-5 fw-bold" id="chefSignatureTitle">Add Chef’s Signature</h2><p class="text-muted small mb-0 mt-1">This dish will be featured on the customer home page.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body"><div class="row g-3">
+                <div class="col-md-6"><label class="form-label fw-semibold" for="signatureFoodName">Dish name</label><input class="form-control" id="signatureFoodName" name="food_name" placeholder="e.g. Truffle Thyme Tagliatelle" required></div>
+                <div class="col-md-6"><label class="form-label fw-semibold" for="signatureFoodCategory">Category</label><select class="form-select" id="signatureFoodCategory" name="category" required><option value="">Select category</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.category_name }}</option>{% endfor %}</select></div>
+                <div class="col-12"><label class="form-label fw-semibold" for="signatureFoodDescription">Description</label><textarea class="form-control" id="signatureFoodDescription" name="description" rows="3" placeholder="Describe the chef’s signature dish" required></textarea></div>
+                <div class="col-md-6"><label class="form-label fw-semibold" for="signatureFoodPrice">Price</label><div class="input-group"><span class="input-group-text">₹</span><input class="form-control" id="signatureFoodPrice" name="single_price" type="number" min="0.01" step="0.01" placeholder="240.00" required></div></div>
+                <div class="col-md-6"><label class="form-label fw-semibold" for="signatureFoodImage">Dish image</label><input class="form-control" id="signatureFoodImage" name="food_image" type="file" accept="image/*" required></div>
+            </div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success"><i class="fa-solid fa-star me-1"></i>Add Signature Dish</button></div>
+        </form>
+    </div></div>
+</div>
+
+{% for food in foods %}
+<div class="modal fade" id="editFoodModal{{ food.id }}" tabindex="-1" aria-labelledby="editFoodTitle{{ food.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+        <form method="POST" action="{% url 'management_app:edit_food' food.id %}" enctype="multipart/form-data">{% csrf_token %}
+            <div class="modal-header"><h2 class="modal-title fs-5 fw-bold" id="editFoodTitle{{ food.id }}">Edit {{ food.food_name }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body"><div class="row g-3">
+                <div class="col-md-6"><label class="form-label fw-semibold">Dish name</label><input type="text" name="food_name" class="form-control" value="{{ food.food_name }}" required></div>
+                <div class="col-md-6"><label class="form-label fw-semibold">Category</label><select name="category" class="form-select" required>{% for category in categories %}<option value="{{ category.id }}" {% if food.category_id == category.id %}selected{% endif %}>{{ category.category_name }}</option>{% endfor %}</select></div>
+                <div class="col-12"><label class="form-label fw-semibold">Description</label><textarea name="description" class="form-control" rows="3">{{ food.description }}</textarea></div>
+                <div class="col-12"><div class="form-check rounded-3 border p-3 ps-5 bg-light"><input class="form-check-input" type="checkbox" name="is_chef_signature" id="editSignature{{ food.id }}" {% if food.is_chef_signature %}checked{% endif %}><label class="form-check-label fw-semibold" for="editSignature{{ food.id }}">Show as Chef’s Signature on the customer home page</label><div class="form-text">Only one dish can be featured at a time.</div></div></div>
+                <div class="col-12"><div class="fw-semibold mb-2">Portion prices</div><div class="row g-3">
+                    <div class="col-sm-6"><label class="form-label">Quarter</label><input type="number" name="quarter_price" min="0" step="0.01" class="form-control" value="{% for variant in food.variants.all %}{% if variant.portion == 'Quarter' %}{{ variant.price }}{% endif %}{% endfor %}"></div>
+                    <div class="col-sm-6"><label class="form-label">Half</label><input type="number" name="half_price" min="0" step="0.01" class="form-control" value="{% for variant in food.variants.all %}{% if variant.portion == 'Half' %}{{ variant.price }}{% endif %}{% endfor %}"></div>
+                    <div class="col-sm-6"><label class="form-label">Full</label><input type="number" name="full_price" min="0" step="0.01" class="form-control" value="{% for variant in food.variants.all %}{% if variant.portion == 'Full' %}{{ variant.price }}{% endif %}{% endfor %}"></div>
+                    <div class="col-sm-6"><label class="form-label">Single</label><input type="number" name="single_price" min="0" step="0.01" class="form-control" value="{{ food.price|default_if_none:'' }}"></div>
+                </div></div>
+                <div class="col-12"><label class="form-label fw-semibold">Dish photo</label>{% if food.food_image %}<div class="mb-2"><img src="{{ food.food_image.url }}" alt="Current {{ food.food_name }} photo" style="width:84px;height:72px;object-fit:cover;border-radius:10px"></div>{% endif %}<input type="file" name="food_image" class="form-control" accept="image/*"></div>
+            </div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success"><i class="fa-solid fa-check me-1"></i>Save changes</button></div>
+        </form>
+    </div></div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="addFoodModal" tabindex="-1" aria-labelledby="addFoodTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+        <form method="POST" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="add_food">
+            <div class="modal-header"><h2 class="modal-title fs-5 fw-bold" id="addFoodTitle">Add a menu dish</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body"><div class="row g-3">
+                <div class="col-md-6"><label class="form-label fw-semibold">Dish name</label><input type="text" name="food_name" class="form-control" placeholder="e.g. Paneer Tikka" required></div>
+                <div class="col-md-6"><label class="form-label fw-semibold">Category</label><div class="input-group"><select name="category" id="foodCategory" class="form-select" required><option value="">Select category</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.category_name }}</option>{% endfor %}</select><button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#addCategoryModal">+ Category</button></div></div>
+                <div class="col-12"><label class="form-label fw-semibold">Description</label><textarea name="description" class="form-control" rows="3" placeholder="Tell customers about this dish"></textarea></div>
+                <div class="col-12"><div class="form-check rounded-3 border p-3 ps-5 bg-light"><input class="form-check-input" type="checkbox" name="is_chef_signature" id="addSignature"><label class="form-check-label fw-semibold" for="addSignature">Show this as Chef’s Signature on the customer home page</label><div class="form-text">Selecting this replaces the current featured dish.</div></div></div>
+                <div class="col-12"><div class="fw-semibold mb-2">Portion prices</div><div class="row g-3">
+                    <div class="col-sm-6"><label class="form-label">Quarter</label><input type="number" name="quarter_price" min="0" step="0.01" class="form-control" placeholder="₹ 0.00"></div>
+                    <div class="col-sm-6"><label class="form-label">Half</label><input type="number" name="half_price" min="0" step="0.01" class="form-control" placeholder="₹ 0.00"></div>
+                    <div class="col-sm-6"><label class="form-label">Full</label><input type="number" name="full_price" min="0" step="0.01" class="form-control" placeholder="₹ 0.00"></div>
+                    <div class="col-sm-6"><label class="form-label">Single</label><input type="number" name="single_price" min="0" step="0.01" class="form-control" placeholder="₹ 0.00"></div>
+                </div></div>
+                <div class="col-12"><label class="form-label fw-semibold">Dish photo</label><input type="file" name="food_image" class="form-control" accept="image/*"></div>
+            </div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success"><i class="fa-solid fa-plus me-1"></i>Add dish</button></div>
+        </form>
+    </div></div>
+</div>
+
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+        <form method="POST" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="add_category">
+            <div class="modal-header"><h2 class="modal-title fs-6 fw-bold" id="addCategoryTitle">Add category</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body"><label class="form-label">Category name</label><input type="text" name="category_name" class="form-control mb-3" required placeholder="e.g. Biriyani"><label class="form-label">Description</label><textarea name="category_description" class="form-control mb-3" rows="2" placeholder="Describe the category"></textarea><label class="form-label">Category image</label><input type="file" name="category_image" class="form-control" accept="image/*"></div>
+            <div class="modal-footer"><button type="submit" class="btn btn-success">Save category</button></div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const rows = [...document.querySelectorAll('.menu-row')];
+    const search = document.getElementById('menu-search');
+    const category = document.getElementById('category-filter');
+    const availability = document.getElementById('availability-filter');
+    const count = document.getElementById('visible-count');
+    const empty = document.getElementById('no-filter-results');
+    const applyFilters = () => {
+        const term = search.value.trim().toLowerCase();
+        let visible = 0;
+        rows.forEach(row => {
+            const matches = row.dataset.search.includes(term)
+                && (category.value === 'all' || row.dataset.category === category.value)
+                && (availability.value === 'all' || row.dataset.availability === availability.value);
+            row.hidden = !matches;
+            if (matches) visible++;
+        });
+        count.textContent = visible;
+        empty.hidden = visible > 0 || rows.length === 0;
+    };
+    search.addEventListener('input', applyFilters);
+    category.addEventListener('change', applyFilters);
+    availability.addEventListener('change', applyFilters);
+})();
+</script>
+{% endblock %}

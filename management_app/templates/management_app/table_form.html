@@ -1,0 +1,239 @@
+
+{% extends 'management_app/base.html' %}
+
+{% block title %}{{ title }} | Food Admin{% endblock %}
+
+{% block content %}
+
+<style>
+    .form-wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .page-heading {
+        color: #173f35;
+        font-weight: 700;
+        font-size: 26px;
+    }
+
+    .form-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        border: 1px solid #edf1ee;
+    }
+
+    .form-label {
+        color: #344f45;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 45px;
+        border-radius: 9px;
+        border: 1px solid #dce5df;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #087f5b;
+        box-shadow: 0 0 0 .2rem rgba(8,127,91,.10);
+    }
+
+    textarea.form-control {
+        min-height: 110px;
+    }
+
+    .form-section-title {
+        color: #087f5b;
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .form-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #e0f5eb;
+        color: #087f5b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    @media(max-width: 576px) {
+        .form-card {
+            padding: 20px 15px;
+        }
+
+        .page-heading {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="form-wrapper">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="form-icon">
+                <i class="bi bi-grid-3x3-gap"></i>
+            </div>
+
+            <div>
+                <h2 class="page-heading mb-1">{{ title }}</h2>
+                <p class="text-muted mb-0">
+                    Add and manage restaurant table information.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- Table Form -->
+        <div class="form-card">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="form-section-title">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Basic Table Information
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- Table Number -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Table Number <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.table_number }}
+
+                        {% for error in form.table_number.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- Capacity -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Seating Capacity <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.capacity }}
+
+                        {% for error in form.capacity.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- Location -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Table Location
+                        </label>
+
+                        {{ form.location }}
+
+                        {% for error in form.location.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- Status -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Table Status
+                        </label>
+
+                        {{ form.status }}
+
+                        {% for error in form.status.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+
+                </div>
+
+
+                <!-- General Errors -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mt-3">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+
+                <hr class="my-4">
+
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                    <a href="{% url 'management_app:restaurant_tables' %}"
+                       class="btn btn-outline-secondary px-4">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back
+                    </a>
+
+                    <button type="submit" class="btn btn-success px-4">
+
+                        <i class="bi bi-check-circle me-1"></i>
+
+                        {% if 'Edit' in title %}
+                            Update Table
+                        {% else %}
+                            Save Table
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

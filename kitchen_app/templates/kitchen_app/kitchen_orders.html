@@ -1,0 +1,465 @@
+
+{% extends 'management_app/base.html' %}
+
+{% block title %}Kitchen Orders | Food Admin{% endblock %}
+{% load tz %}
+{% block content %}
+
+<style>
+    .kitchen-page {
+        padding: 10px 5px 30px;
+        background: #f4f7f5;
+        min-height: 100vh;
+    }
+
+    .page-heading {
+        color: #123b32;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .stat-card {
+        background: #fff;
+        padding: 23px;
+        border-radius: 16px;
+        border: 1px solid #e8eeeb;
+        box-shadow: 0 4px 15px rgba(0,0,0,.03);
+        height: 100%;
+    }
+
+    .stat-number {
+        font-size: 30px;
+        font-weight: 700;
+        color: #123b32;
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        background: #e1f4ed;
+        color: #07845f;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .order-card {
+        background: white;
+        border: 1px solid #e7eeea;
+        border-radius: 16px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(0,0,0,.035);
+        transition: .2s;
+    }
+
+    .order-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.07);
+    }
+
+    .order-number {
+        font-size: 18px;
+        font-weight: 700;
+        color: #123b32;
+    }
+
+    .order-info {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .food-list {
+        background: #f5f8f6;
+        padding: 14px;
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+
+    .food-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 7px 0;
+        border-bottom: 1px solid #e4ebe7;
+    }
+
+    .food-row:last-child {
+        border-bottom: none;
+    }
+
+    .status-badge {
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: #fff0d5;
+        color: #b77900;
+    }
+
+    .status-preparing {
+        background: #e5edff;
+        color: #315fbb;
+    }
+
+    .status-ready {
+        background: #dff5e8;
+        color: #087b48;
+    }
+
+    .status-served {
+        background: #e9e9ee;
+        color: #555;
+    }
+
+    .order-btn {
+        background: #07845f;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-weight: 600;
+    }
+
+    .order-btn:hover {
+        background: #056b4d;
+        color: white;
+    }
+
+    .content-panel {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid #e8eeeb;
+    }
+</style>
+
+<div class="kitchen-page">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h3 class="page-heading">
+                <i class="fas fa-fire-burner me-2"></i>
+                Kitchen Orders
+            </h3>
+
+            <p class="text-muted mb-0">
+                Manage and track restaurant food preparation
+            </p>
+        </div>
+
+        <a href="{% url 'kitchen_app:kitchen_orders' %}"
+           class="btn btn-outline-success">
+            <i class="fas fa-sync-alt me-2"></i>
+            Refresh Orders
+        </a>
+
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-2">Total Orders</p>
+                        <div class="stat-number">{{ total_orders }}</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-2">Pending Orders</p>
+                        <div class="stat-number">{{ pending_orders }}</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-2">Preparing</p>
+                        <div class="stat-number">{{ preparing_orders }}</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-2">Ready Orders</p>
+                        <div class="stat-number">{{ ready_orders }}</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Orders List -->
+    <div class="content-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <h5 class="fw-bold mb-0" style="color:#123b32;">
+                <i class="fas fa-list me-2"></i>
+                All Kitchen Orders
+            </h5>
+
+            <span class="text-muted">
+                {{ total_orders }} Orders
+            </span>
+        </div>
+
+        <div class="row g-4">
+
+            {% for order in orders %}
+
+            <div class="col-xl-4 col-lg-6">
+
+                <div class="order-card">
+
+                    <!-- Order Header -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+
+                        <div>
+                            <div class="order-number">
+                                #{{ order.order_number }}
+                            </div>
+
+                            <small class="order-info">
+                                {{ order.order_date|timezone:"Asia/Kolkata"|date:"d M Y, h:i A" }}
+                            </small>
+                        </div>
+
+                        <div>
+                            {% if order.status == 'Pending' %}
+                                <span class="status-badge status-pending">
+                                    Pending
+                                </span>
+
+                            {% elif order.status == 'Preparing' %}
+                                <span class="status-badge status-preparing">
+                                    Preparing
+                                </span>
+
+                            {% elif order.status == 'Ready' %}
+                                <span class="status-badge status-ready">
+                                    Ready
+                                </span>
+
+                            {% elif order.status == 'Served' %}
+                                <span class="status-badge status-served">
+                                    Served
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Customer Details -->
+                    <div class="mb-3">
+
+                        <div class="mb-2">
+                            <i class="fas fa-user me-2 text-success"></i>
+                            <strong>{{ order.customer.customer_name }}</strong>
+                        </div>
+
+                        <div class="order-info mb-2">
+                            <i class="fas fa-phone me-2"></i>
+                            {{ order.customer.phone }}
+                        </div>
+
+                        <div class="order-info">
+                            <i class="fas fa-chair me-2"></i>
+
+                            {% if order.table %}
+                                Table: {{ order.table }}
+                            {% else %}
+                                Takeaway / No Table
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <!-- Food Items -->
+                    <div class="food-list">
+
+                        <div class="fw-bold mb-2">
+                            <i class="fas fa-utensils me-2 text-success"></i>
+                            Ordered Items
+                        </div>
+
+                        {% for item in order.items.all %}
+
+                        <div class="food-row">
+                            <span>
+                                {{ item.food_item.food_name }}
+                            </span>
+
+                            <strong>
+                                × {{ item.quantity }}
+                            </strong>
+                        </div>
+
+                        {% empty %}
+
+                        <p class="text-muted mb-0">
+                            No food items found.
+                        </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Order Total -->
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span class="text-muted">Order Total</span>
+
+                        <strong class="text-success">
+                            ₹{{ order.total_amount }}
+                        </strong>
+
+                    </div>
+
+                    <div class="order-info mb-3">
+                        Payment:
+                        <strong>{{ order.payment_status }}</strong>
+                    </div>
+
+                    <!-- Update Status -->
+                    {% if order.status != 'Served' %}
+
+                    <form method="POST"
+                          action="{% url 'kitchen_app:update_kitchen_order_status' order.id %}">
+
+                        {% csrf_token %}
+
+                        {% if order.status == 'Pending' %}
+
+                            <input type="hidden"
+                                   name="status"
+                                   value="Preparing">
+
+                            <button type="submit" class="order-btn w-100">
+                                <i class="fas fa-fire me-2"></i>
+                                Start Preparing
+                            </button>
+
+                        {% elif order.status == 'Preparing' %}
+
+                            <input type="hidden"
+                                   name="status"
+                                   value="Ready">
+
+                            <button type="submit" class="order-btn w-100">
+                                <i class="fas fa-check me-2"></i>
+                                Mark as Ready
+                            </button>
+
+                        {% elif order.status == 'Ready' %}
+
+                            <input type="hidden"
+                                   name="status"
+                                   value="Served">
+
+                            <button type="submit" class="order-btn w-100">
+                                <i class="fas fa-concierge-bell me-2"></i>
+                                Mark as Served
+                            </button>
+
+                        {% endif %}
+
+                    </form>
+
+                    {% else %}
+
+                    <div class="alert alert-success text-center mb-0">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Order Completed
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+
+                <div class="text-center py-5">
+
+                    <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+
+                    <h5 class="text-muted">
+                        No Kitchen Orders Found
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        New customer orders will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    // Automatically refresh kitchen orders every 10 seconds
+    setInterval(function() {
+        window.location.reload();
+    }, 10000);
+</script>
+
+
+{% endblock %}

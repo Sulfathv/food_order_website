@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Restaurant Operations{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'management_app/admin.css' %}?v=5" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="admin-overlay" id="adminOverlay"></div>
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Main navigation">
+        <a class="admin-brand" href="{% url 'management_app:dashboard' %}">
+            <span class="admin-brand-mark"><span class="material-symbols-outlined">restaurant</span></span>
+            <span class="admin-brand-copy"><strong>Verdant Table </strong><small>RESTAURANT OS</small></span>
+        </a>
+
+        <div class="admin-nav-label">Operations</div>
+        <nav class="admin-nav">
+            <a href="{% url 'management_app:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span class="material-symbols-outlined">space_dashboard</span><span>Dashboard</span></a>
+            <a href="{% url 'management_app:food_management' %}" class="{% if request.resolver_match.url_name == 'food_management' or request.resolver_match.url_name == 'add_food' or request.resolver_match.url_name == 'edit_food' %}active{% endif %}"><span class="material-symbols-outlined">restaurant_menu</span><span>Food Management</span></a>
+            <a href="{% url 'management_app:food_categories' %}" class="{% if request.resolver_match.url_name == 'food_categories' %}active{% endif %}"><span class="material-symbols-outlined">category</span><span>Food Categories</span></a>
+            <a href="{% url 'management_app:restaurant_tables' %}" class="{% if 'restaurant_table' in request.resolver_match.url_name %}active{% endif %}"><span class="material-symbols-outlined">table_restaurant</span><span>Restaurant Tables</span></a>
+            <a href="{% url 'order_app:all_orders' %}" class="{% if request.resolver_match.url_name == 'all_orders' %}active{% endif %}"><span class="material-symbols-outlined">receipt_long</span><span>Orders</span></a>
+            <a href="{% url 'kitchen_app:kitchen_orders' %}" class="{% if request.resolver_match.url_name == 'kitchen_orders' %}active{% endif %}"><span class="material-symbols-outlined">soup_kitchen</span><span>Kitchen Display</span><span class="nav-live">LIVE</span></a>
+            <a href="{% url 'management_app:sales_report' %}" class="{% if request.resolver_match.url_name == 'sales_report' %}active{% endif %}"><span class="material-symbols-outlined">monitoring</span><span>Sales &amp; Reports</span></a>
+            <a href="{% url 'order_app:customer_my_orders' %}" class="{% if request.resolver_match.url_name == 'customer_my_orders' %}active{% endif %}"><span class="material-symbols-outlined">group</span><span>Customers</span></a>
+        </nav>
+
+        <div class="admin-sidebar-bottom">
+            <a href="{% url 'order_app:customer_food_order' %}" class="branch-switch"><span class="material-symbols-outlined">storefront</span><span><strong>Restaurant Menu</strong><small>Customer ordering</small></span><span class="material-symbols-outlined branch-chevron">unfold_more</span></a>
+            <a href="{% url 'management_app:staff_logout' %}" class="admin-logout"><span class="material-symbols-outlined">logout</span><span>Logout</span></a>
+        </div>
+    </aside>
+
+    <div class="admin-shell">
+        <header class="admin-topbar">
+            <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span class="material-symbols-outlined">menu</span></button>
+            {% if request.resolver_match.url_name != 'dashboard' %} <button class="topbar-back"
+        type="button"
+        data-dashboard-url="{% url 'management_app:dashboard' %}"
+        onclick="if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.href = this.dataset.dashboardUrl;
+        }"
+        aria-label="Go back"><span class="material-symbols-outlined">arrow_back</span><span>Back</span></button>{% endif %}
+            <div class="topbar-context"><span>Verdant Table</span><span class="crumb-divider">/</span><strong>Restaurant workspace</strong><small>OPERATIONS CONSOLE</small></div>
+            <div class="topbar-spacer"></div>
+            <a class="topbar-profile" href="{% url 'management_app:staff_profile' %}" title="Staff profile: {{ request.user.username }}" aria-label="Staff profile for {{ request.user.username }}"><span class="profile-avatar">{{ request.user.username|first|upper }}</span></a>
+            <div class="topbar-date"><span class="material-symbols-outlined">calendar_today</span><span>{% now "D, d M Y" %}</span></div>
+            <a href="{% url 'order_app:customer_food_order' %}" class="topbar-menu-link"><span class="material-symbols-outlined">open_in_new</span><span>Open menu</span></a>
+        </header>
+        <main class="admin-main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'management_app/admin.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

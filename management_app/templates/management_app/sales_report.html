@@ -1,0 +1,269 @@
+
+{% extends 'management_app/base.html' %}
+
+{% block title %}Sales Report | Food Admin{% endblock %}
+
+{% block content %}
+
+<style>
+    .report-page {
+        background: #f4f7f5;
+        min-height: 100vh;
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        color: #123b32;
+        font-weight: 700;
+    }
+
+    .report-card {
+        background: white;
+        padding: 23px;
+        border-radius: 15px;
+        border: 1px solid #e8eeeb;
+        box-shadow: 0 4px 15px rgba(0,0,0,.03);
+        height: 100%;
+    }
+
+    .report-number {
+        font-size: 29px;
+        font-weight: 700;
+        color: #123b32;
+    }
+
+    .report-icon {
+        width: 48px;
+        height: 48px;
+        background: #e2f4ea;
+        color: #087f5b;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 20px;
+    }
+
+    .content-panel {
+        background: white;
+        border-radius: 15px;
+        padding: 24px;
+        border: 1px solid #e8eeeb;
+    }
+
+    .btn-report {
+        background: #087f5b;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+    }
+
+    .btn-report:hover {
+        background: #056b4d;
+        color: white;
+    }
+</style>
+
+<div class="report-page">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h3 class="page-heading">
+            <i class="fas fa-chart-line me-2"></i>
+            Sales Report
+        </h3>
+
+        <p class="text-muted">
+            Monitor your restaurant sales and revenue
+        </p>
+    </div>
+
+    <!-- Date Filter -->
+    <div class="content-panel mb-4">
+
+        <h5 class="fw-bold mb-3">Filter Sales Report</h5>
+
+        <form method="GET">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label">Start Date</label>
+                    <input type="date"
+                           name="start_date"
+                           class="form-control"
+                           value="{{ start_date }}"
+                           required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">End Date</label>
+                    <input type="date"
+                           name="end_date"
+                           class="form-control"
+                           value="{{ end_date }}"
+                           required>
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn-report">
+                        <i class="fas fa-filter me-2"></i>
+                        Generate Report
+                    </button>
+
+                    <a href="{% url 'management_app:sales_report' %}"
+                       class="btn btn-outline-secondary ms-2">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="report-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted">Total Revenue</p>
+                        <div class="report-number">
+                            ₹{{ total_revenue|floatformat:2 }}
+                        </div>
+                    </div>
+                    <div class="report-icon">
+                        <i class="fas fa-indian-rupee-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="report-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted">Total Orders</p>
+                        <div class="report-number">
+                            {{ total_orders }}
+                        </div>
+                    </div>
+                    <div class="report-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="report-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted">Paid Orders</p>
+                        <div class="report-number">
+                            {{ paid_orders }}
+                        </div>
+                    </div>
+                    <div class="report-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="report-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted">Pending Payments</p>
+                        <div class="report-number">
+                            {{ pending_orders }}
+                        </div>
+                    </div>
+                    <div class="report-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Daily Sales Table -->
+    <div class="content-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+            <div>
+                <h5 class="fw-bold mb-1">Daily Sales Summary</h5>
+                <small class="text-muted">
+                    Sales details based on selected dates
+                </small>
+            </div>
+
+            <button onclick="window.print()"
+                    class="btn btn-outline-success">
+                <i class="fas fa-print me-2"></i>
+                Print Report
+            </button>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Total Orders</th>
+                        <th>Total Sales</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for sale in daily_sales %}
+
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                               {{ sale.sale_date|date:"d M Y" }}
+                        </td>
+
+                        <td>{{ sale.order_count }}</td>
+
+                        <td class="fw-bold text-success">
+                            ₹{{ sale.total_sales|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4"
+                            class="text-center text-muted py-5">
+                            <i class="fas fa-chart-bar fa-2x mb-3"></i>
+                            <p>No sales records found.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

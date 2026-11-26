@@ -1,0 +1,104 @@
+{% extends 'management_app/base.html' %}
+{% block title %}Executive Operations Dashboard | Verdant Table{% endblock %}
+
+{% block content %}
+<style>
+    .exec-dashboard { display:flex; flex-direction:column; gap:18px; }
+    .exec-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .exec-eyebrow { color:#087f5b; font-family:Inter,sans-serif; font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    .exec-heading h1 { margin:5px 0 4px; font-size:clamp(21px,3vw,29px); font-weight:750; }
+    .exec-heading p { margin:0; color:#748279; font-size:11px; }
+    .exec-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .exec-actions .btn { display:flex; align-items:center; gap:6px; border-radius:8px; padding:8px 11px; font-size:10px; font-weight:700; }
+    .exec-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .exec-card { padding:16px; border:1px solid #e2eae3; border-radius:13px; background:#fff; box-shadow:0 4px 16px #1a36240a; }
+    .exec-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#68786d; font-size:10px; }
+    .exec-icon { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; background:#e8f4eb; color:#087f5b; }
+    .exec-icon .material-symbols-outlined { font-size:18px; }
+    .exec-value { margin-top:8px; font-size:25px; line-height:1.1; font-weight:800; letter-spacing:-.04em; }
+    .exec-caption { margin-top:5px; color:#809087; font-size:9px; }
+    .exec-lower { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(270px,.85fr); gap:12px; }
+    .exec-panel { padding:17px; border:1px solid #e2eae3; border-radius:13px; background:#fff; box-shadow:0 4px 16px #1a36240a; }
+    .exec-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .exec-panel-head h2 { margin:0; font-size:13px; font-weight:750; }
+    .exec-panel-head p { margin:3px 0 0; color:#819087; font-size:9px; }
+    .exec-chart { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); align-items:end; gap:10px; height:156px; padding:8px 3px 0; border-bottom:1px solid #e9efea; }
+    .exec-chart-day { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; color:#89968e; font-family:Inter,sans-serif; font-size:8px; }
+    .exec-chart-day strong { color:#52665a; font-size:9px; }
+    .exec-bar-track { display:flex; align-items:flex-end; width:min(30px,75%); height:105px; border-radius:7px 7px 2px 2px; background:#f0f5f1; overflow:hidden; }
+    .exec-bar { width:100%; min-height:3px; border-radius:7px 7px 0 0; background:#087f5b; }
+    .exec-chart-day.today .exec-bar { background:#78d9af; }
+    .exec-quick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .exec-quick { display:flex; align-items:center; gap:9px; min-height:56px; padding:10px; border:1px solid #e8eee9; border-radius:10px; color:#27392d; text-decoration:none; transition:.15s ease; }
+    .exec-quick:hover { border-color:#9ac9aa; background:#f4faf5; color:#087f5b; transform:translateY(-1px); }
+    .exec-quick .material-symbols-outlined { color:#087f5b; font-size:19px; }
+    .exec-quick span:last-child { font-size:9px; font-weight:700; }
+    .exec-status-list { display:flex; flex-direction:column; gap:8px; }
+    .exec-status { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; border-radius:8px; background:#f5f8f5; font-size:10px; }
+    .exec-status-label { display:flex; align-items:center; gap:8px; color:#56665b; }
+    .exec-status-dot { width:8px; height:8px; border-radius:50%; background:#c18b36; }
+    .exec-status-dot.preparing { background:#5183bd; }
+    .exec-status-dot.ready { background:#3d9a68; }
+    .exec-status strong { font-size:11px; }
+    .exec-orders { overflow:hidden; padding:0; }
+    .exec-orders .exec-panel-head { padding:16px 17px 10px; margin:0; }
+    .exec-order-table { margin:0; min-width:600px; }
+    .exec-order-table thead th { padding:9px 14px; background:#f5f8f5; color:#738178; font-size:8px; letter-spacing:.06em; text-transform:uppercase; }
+    .exec-order-table tbody td { padding:10px 14px; font-size:9px; vertical-align:middle; }
+    .exec-order-no { font-weight:750; color:#213529; }
+    .exec-status-pill { display:inline-block; padding:4px 8px; border-radius:99px; background:#fff2dd; color:#956115; font-size:8px; font-weight:750; }
+    .exec-status-pill.preparing { background:#e9f1fb; color:#346a9f; }
+    .exec-status-pill.ready,.exec-status-pill.served { background:#e7f4e9; color:#267248; }
+    .exec-status-pill.cancelled { background:#fbe9e8; color:#a23b37; }
+    .exec-empty { padding:26px!important; color:#829087; text-align:center; }
+    @media(max-width:1050px) { .exec-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:760px) { .exec-lower { grid-template-columns:1fr; } }
+    @media(max-width:480px) { .exec-grid { gap:8px; } .exec-card { padding:12px; } .exec-value { font-size:21px; } .exec-quick-grid { grid-template-columns:1fr 1fr; } }
+</style>
+
+<div class="exec-dashboard">
+    <div class="exec-heading">
+        <div><div class="exec-eyebrow">Executive overview · {{ today|date:"l, d F Y" }}</div><h1>Restaurant Operations</h1><p>Today’s sales, service activity and kitchen workload at a glance.</p></div>
+        <div class="exec-actions"><a href="{% url 'management_app:food_management' %}" class="btn btn-success"><span class="material-symbols-outlined">add</span>Add dish</a><a href="{% url 'management_app:restaurant_tables' %}" class="btn btn-light border"><span class="material-symbols-outlined">table_restaurant</span>Manage tables</a></div>
+    </div>
+
+    <section class="exec-grid" aria-label="Restaurant key metrics">
+        <article class="exec-card"><div class="exec-card-top"><span>Sales today</span><span class="exec-icon"><span class="material-symbols-outlined">payments</span></span></div><div class="exec-value">₹{{ sales_today|floatformat:2 }}</div><div class="exec-caption">Excludes cancelled orders</div></article>
+        <article class="exec-card"><div class="exec-card-top"><span>Orders today</span><span class="exec-icon"><span class="material-symbols-outlined">receipt_long</span></span></div><div class="exec-value">{{ today_orders }}</div><div class="exec-caption">{{ total_orders }} total orders recorded</div></article>
+        <article class="exec-card"><div class="exec-card-top"><span>Active kitchen tickets</span><span class="exec-icon"><span class="material-symbols-outlined">soup_kitchen</span></span></div><div class="exec-value">{{ active_orders }}</div><div class="exec-caption">Pending, preparing or ready</div></article>
+        <article class="exec-card"><div class="exec-card-top"><span>Floor occupancy</span><span class="exec-icon"><span class="material-symbols-outlined">chair_alt</span></span></div><div class="exec-value">{{ occupied_tables }} <span style="font-size:13px;color:#77847b;font-weight:600">/ {{ total_tables }}</span></div><div class="exec-caption">Occupied active tables</div></article>
+    </section>
+
+    <section class="exec-lower">
+        <article class="exec-panel">
+            <div class="exec-panel-head"><div><h2>Order activity</h2><p>Customer orders received in the last 7 days.</p></div><a href="{% url 'order_app:all_orders' %}" class="small text-success text-decoration-none fw-semibold">All orders →</a></div>
+            <div class="exec-chart" role="img" aria-label="Orders during the last seven days">
+                {% for day in order_trend %}<div class="exec-chart-day {% if day.date == today %}today{% endif %}" title="{{ day.date|date:'d M' }}: {{ day.count }} orders"><strong>{{ day.count }}</strong><div class="exec-bar-track"><div class="exec-bar" data-height="{{ day.height|default:3 }}"></div></div><span>{{ day.label }}</span></div>{% endfor %}
+            </div>
+        </article>
+        <article class="exec-panel">
+            <div class="exec-panel-head"><div><h2>Kitchen status</h2><p>Current order pipeline.</p></div><a href="{% url 'kitchen_app:kitchen_orders' %}" class="small text-success text-decoration-none fw-semibold">Kitchen →</a></div>
+            <div class="exec-status-list"><div class="exec-status"><span class="exec-status-label"><i class="exec-status-dot"></i>Pending</span><strong>{{ pending_orders }}</strong></div><div class="exec-status"><span class="exec-status-label"><i class="exec-status-dot preparing"></i>Preparing</span><strong>{{ preparing_orders }}</strong></div><div class="exec-status"><span class="exec-status-label"><i class="exec-status-dot ready"></i>Ready to serve</span><strong>{{ ready_orders }}</strong></div><div class="exec-status"><span class="exec-status-label"><i class="exec-status-dot ready"></i>Served today</span><strong>{{ served_orders }}</strong></div></div>
+        </article>
+    </section>
+
+    <section class="exec-lower">
+        <article class="exec-panel exec-orders">
+            <div class="exec-panel-head"><div><h2>Recent orders</h2><p>Latest activity across the restaurant.</p></div><a href="{% url 'order_app:all_orders' %}" class="small text-success text-decoration-none fw-semibold">View all →</a></div>
+            <div class="table-responsive"><table class="table exec-order-table align-middle"><thead><tr><th>Order</th><th>Customer</th><th>Table</th><th>Total</th><th>Status</th></tr></thead><tbody>
+            {% for order in recent_orders %}<tr><td class="exec-order-no">{{ order.order_number }}</td><td>{{ order.customer.customer_name }}</td><td>{% if order.table %}{{ order.table }}{% else %}Takeaway{% endif %}</td><td>₹{{ order.total_amount }}</td><td><span class="exec-status-pill {{ order.status|lower }}">{{ order.status }}</span></td></tr>{% empty %}<tr><td colspan="5" class="exec-empty">No orders have been placed yet.</td></tr>{% endfor %}
+            </tbody></table></div>
+        </article>
+        <article class="exec-panel">
+            <div class="exec-panel-head"><div><h2>Quick access</h2><p>Go directly to a workspace.</p></div></div>
+            <div class="exec-quick-grid"><a class="exec-quick" href="{% url 'management_app:food_management' %}"><span class="material-symbols-outlined">restaurant_menu</span><span>Food menu</span></a><a class="exec-quick" href="{% url 'management_app:food_categories' %}"><span class="material-symbols-outlined">category</span><span>Categories</span></a><a class="exec-quick" href="{% url 'management_app:restaurant_tables' %}"><span class="material-symbols-outlined">table_restaurant</span><span>Floor plan</span></a><a class="exec-quick" href="{% url 'management_app:sales_report' %}"><span class="material-symbols-outlined">monitoring</span><span>Sales report</span></a></div>
+        </article>
+    </section>
+</div>
+<script>
+document.querySelectorAll('.exec-bar[data-height]').forEach((bar) => {
+    const height = Number(bar.dataset.height);
+    bar.style.height = `${Number.isFinite(height) ? height : 3}%`;
+});
+</script>
+{% endblock %}

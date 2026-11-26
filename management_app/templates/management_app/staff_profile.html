@@ -1,0 +1,102 @@
+{% extends 'management_app/base.html' %}
+{% block title %}Account Settings | Verdant Table{% endblock %}
+{% block content %}
+<style>
+    .account-page{--ap-green:#087f5b;--ap-ink:#20352a;--ap-muted:#718078;max-width:1120px;margin:8px auto 28px;color:var(--ap-ink)}
+    .account-top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}
+    .account-kicker{display:flex;align-items:center;gap:7px;margin-bottom:8px;color:var(--ap-green);font-size:.68rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .account-kicker .material-symbols-outlined{font-size:17px}
+    .account-title{margin:0;font:600 clamp(1.8rem,3vw,2.4rem)/1.1 Georgia,serif;letter-spacing:-.025em;color:#1c2d22}
+    .account-subtitle{max-width:590px;margin:8px 0 0;color:var(--ap-muted);font-size:.86rem;line-height:1.6}
+    .account-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+    .identity-card,.credentials-card{overflow:hidden;border:1px solid #e1e9e2;border-radius:17px;background:white;box-shadow:0 8px 25px #193b2c09}
+    .identity-cover{height:92px;background:radial-gradient(circle at 85% 10%,#bde7cf 0 9%,transparent 10%),linear-gradient(135deg,#075e46,#0c8b63 65%,#a8d8aa)}
+    .identity-body{padding:0 21px 22px}
+    .identity-avatar{display:grid;place-items:center;width:66px;height:66px;margin-top:-33px;border:4px solid #fff;border-radius:50%;color:#fff;background:#087f5b;box-shadow:0 4px 12px #153e2b27;font:800 25px/1 Inter,Arial,sans-serif}
+    .identity-name{margin:13px 0 3px;font-size:1.08rem;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+    .identity-role{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #d8ecde;border-radius:999px;color:#17734e;background:#eff8f0;font-size:.65rem;font-weight:800}
+    .identity-divider{height:1px;margin:18px 0 14px;background:#edf1ed}
+    .identity-note{display:flex;gap:9px;color:#758379;font-size:.72rem;line-height:1.55}
+    .identity-note .material-symbols-outlined{flex:0 0 auto;color:#18805b;font-size:18px}
+    .credentials-head{display:flex;align-items:flex-start;gap:12px;padding:21px 24px 17px;border-bottom:1px solid #edf1ed}
+    .credentials-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;color:#087f5b;background:#e9f5ec}
+    .credentials-head h2{margin:1px 0 4px;font-size:1rem;font-weight:800;letter-spacing:-.01em}
+    .credentials-head p{margin:0;color:#758379;font-size:.74rem;line-height:1.5}
+    .credentials-body{padding:21px 24px 5px}
+    .credential-section-label{display:flex;align-items:center;gap:9px;margin:0 0 13px;color:#728177;font-size:.65rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+    .credential-section-label:after{height:1px;flex:1;background:#edf1ed;content:""}
+    .account-label{margin-bottom:7px;color:#35483b;font-size:.74rem;font-weight:750}
+    .account-input{min-height:44px;border:1px solid #dce7dd;border-radius:10px;color:#273a2d;font-size:.84rem;transition:border-color .15s,box-shadow .15s}
+    .account-input:focus{border-color:#69ad88;box-shadow:0 0 0 .2rem #087f5b18}
+    .account-field{margin-bottom:15px}
+    .account-field-error{margin-top:5px;color:#b33b32;font-size:.7rem}
+    .account-field-help{margin-top:5px;color:#7b887f;font-size:.67rem;line-height:1.45}
+    .forgot-password-link{display:inline-flex;align-items:center;gap:5px;margin:-3px 0 16px;color:#087f5b;font-size:.72rem;font-weight:750;text-decoration:none}
+    .forgot-password-link:hover{color:#05583f;text-decoration:underline}
+    .password-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+    .password-grid .account-field:first-child{grid-column:1/-1}
+    .password-hint{display:flex;gap:7px;margin:-1px 0 15px;color:#7c8980;font-size:.67rem;line-height:1.5}
+    .password-hint .material-symbols-outlined{color:#8c9e8e;font-size:16px}
+    .credentials-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 24px;border-top:1px solid #edf1ed;background:#fbfcfa}
+    .action-note{display:flex;align-items:center;gap:7px;color:#758379;font-size:.68rem;line-height:1.45}
+    .action-note .material-symbols-outlined{font-size:17px;color:#17805a}
+    .account-buttons{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+    .account-cancel,.account-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:41px;padding:0 14px;border-radius:10px;font-size:.73rem;font-weight:800;text-decoration:none;transition:.16s ease}
+    .account-cancel{border:1px solid #dce6dd;color:#59685e;background:white}
+    .account-cancel:hover{color:#1e6e4e;border-color:#b5d2bd;background:#f5faf5}
+    .account-save{border:1px solid #087f5b;color:#fff;background:#087f5b;box-shadow:0 4px 10px #087f5b20}
+    .account-save:hover{border-color:#066747;color:#fff;background:#066747;transform:translateY(-1px)}
+    .account-message{border:0;border-radius:11px;font-size:.8rem}
+    @media(max-width:850px){.account-layout{grid-template-columns:230px minmax(0,1fr)}.identity-body{padding-inline:17px}.credentials-head,.credentials-body{padding-inline:19px}.credentials-actions{padding-inline:19px}}
+    @media(max-width:680px){.account-layout{grid-template-columns:1fr}.identity-card{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:stretch}.identity-cover{height:auto;grid-row:1;grid-column:1}.identity-body{grid-row:1;grid-column:2;padding:16px}.identity-avatar{width:52px;height:52px;margin:0;border-width:3px;font-size:20px}.identity-name{margin-top:8px;font-size:.95rem}.identity-divider,.identity-note{display:none}.identity-role{font-size:.6rem}.account-top{align-items:flex-start;flex-direction:column}}
+    @media(max-width:520px){.credentials-head{padding:17px}.credentials-body{padding:18px 17px 4px}.credentials-actions{align-items:stretch;flex-direction:column;padding:14px 17px}.account-buttons{width:100%}.account-buttons>*{flex:1}.password-grid{grid-template-columns:1fr}.password-grid .account-field:first-child{grid-column:auto}.account-save,.account-cancel{min-height:43px}.account-page{margin-top:2px}}
+</style>
+
+<div class="account-page">
+    <header class="account-top">
+        <div><div class="account-kicker"><span class="material-symbols-outlined">manage_accounts</span> Account settings</div><h1 class="account-title">Your staff profile</h1><p class="account-subtitle">Manage the sign-in details you use for the restaurant dashboard and kitchen display.</p></div>
+    </header>
+
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} account-message">{{ message }}</div>{% endfor %}{% endif %}
+
+    <div class="account-layout">
+        <aside class="identity-card" aria-label="Current staff profile">
+            <div class="identity-cover"></div>
+            <div class="identity-body">
+                <div class="identity-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</div>
+                <h2 class="identity-name">{{ request.user.get_full_name|default:request.user.username }}</h2>
+                <span class="identity-role"><span class="material-symbols-outlined" style="font-size:14px">verified_user</span>{% if request.user.is_superuser %}Administrator{% else %}Staff member{% endif %}</span>
+                <div class="identity-divider"></div>
+                <div class="identity-note"><span class="material-symbols-outlined">shield_lock</span><span>Your account controls access to restaurant operations. Keep your password private and use a strong replacement.</span></div>
+            </div>
+        </aside>
+
+        <form method="post" class="credentials-card" autocomplete="off">
+            {% csrf_token %}
+            <div class="credentials-head"><span class="credentials-icon"><span class="material-symbols-outlined">key</span></span><div><h2>Login credentials</h2><p>Verify your current password, then set your new username and password.</p></div></div>
+            <div class="credentials-body">
+                {% if form.non_field_errors %}<div class="alert alert-danger account-message">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="credential-section-label">Account</div>
+                <div class="account-field"><label class="form-label account-label" for="{{ form.username.id_for_label }}">New username</label>{{ form.username }}{% if form.username.errors %}<div class="account-field-error">{{ form.username.errors|striptags }}</div>{% endif %}</div>
+                <div class="account-field"><label class="form-label account-label" for="{{ form.email.id_for_label }}">Recovery email</label>{{ form.email }}<div class="account-field-help">We’ll send password reset links to this address.</div>{% if form.email.errors %}<div class="account-field-error">{{ form.email.errors|striptags }}</div>{% endif %}</div>
+                <div class="credential-section-label">Password</div>
+                <div class="password-grid">
+                    <div class="account-field"><label class="form-label account-label" for="{{ form.current_password.id_for_label }}">Current password</label>{{ form.current_password }}{% if form.current_password.errors %}<div class="account-field-error">{{ form.current_password.errors|striptags }}</div>{% endif %}</div>
+                    <div class="account-field"><label class="form-label account-label" for="{{ form.new_password.id_for_label }}">New password</label>{{ form.new_password }}{% if form.new_password.errors %}<div class="account-field-error">{{ form.new_password.errors|striptags }}</div>{% endif %}</div>
+                    <div class="account-field"><label class="form-label account-label" for="{{ form.confirm_password.id_for_label }}">Confirm new password</label>{{ form.confirm_password }}{% if form.confirm_password.errors %}<div class="account-field-error">{{ form.confirm_password.errors|striptags }}</div>{% endif %}</div>
+                </div>
+                <p class="password-hint"><span class="material-symbols-outlined">info</span><span>Choose a password that is at least 8 characters and different from your username.</span></p>
+                <a class="forgot-password-link" href="{% url 'management_app:staff_password_reset' %}"><span class="material-symbols-outlined" style="font-size:16px">lock_reset</span>Forgot your password? Reset by email</a>
+            </div>
+            <footer class="credentials-actions">
+                <span class="action-note"><span class="material-symbols-outlined">devices</span>Password changes keep you signed in on this device.</span>
+                <div class="account-buttons"><a class="account-cancel" href="{% url 'management_app:dashboard' %}">Cancel</a><button class="account-save" type="submit"><span class="material-symbols-outlined" style="font-size:17px">check</span>Save changes</button></div>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.credentials-card input').forEach(input => input.classList.add('form-control','account-input'));
+</script>
+{% endblock %}

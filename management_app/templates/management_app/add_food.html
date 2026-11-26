@@ -1,0 +1,135 @@
+{% extends 'management_app/base.html' %}
+{% block title %}Add New Food | Verdant Table{% endblock %}
+
+{% block content %}
+<style>
+    .food-create { --create-green:#087f5b; --create-ink:#1e2d23; --create-muted:#718078; --create-line:#e5ece6; max-width:1120px; margin:0 auto; color:var(--create-ink); }
+    .create-topline { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:19px; }
+    .create-breadcrumb { color:#7a877e; font-size:.78rem; }
+    .create-breadcrumb a { color:var(--create-green); text-decoration:none; font-weight:700; }
+    .create-title-row { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:23px; }
+    .create-eyebrow { margin:0 0 7px; color:#98713b; font-size:.68rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    .create-title { margin:0; color:#1d2b22; font:600 clamp(1.9rem,3.5vw,2.65rem)/1.1 Georgia,serif; letter-spacing:-.035em; }
+    .create-intro { margin:8px 0 0; color:var(--create-muted); font-size:.9rem; }
+    .create-layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; align-items:start; gap:20px; }
+    .create-card { overflow:hidden; border:1px solid var(--create-line); border-radius:17px; background:#fff; box-shadow:0 8px 26px #193b2c08; }
+    .create-card-head { padding:20px 22px 15px; border-bottom:1px solid #edf1ed; }
+    .create-card-head h2 { margin:0; font-size:1rem; font-weight:800; }
+    .create-card-head p { margin:5px 0 0; color:var(--create-muted); font-size:.77rem; }
+    .create-card-body { padding:21px 22px; }
+    .create-label { margin-bottom:7px; color:#35473b; font-size:.76rem; font-weight:750; }
+    .create-input,.create-select { min-height:44px; border-color:#dfe8e0; border-radius:10px; font-size:.83rem; }
+    .create-input:focus,.create-select:focus { border-color:#7fb295; box-shadow:0 0 0 .2rem #087f5b19; }
+    .create-help { margin-top:6px; color:#839087; font-size:.69rem; }
+    .photo-drop { display:flex; min-height:150px; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:17px; border:1px dashed #bfcfc3; border-radius:13px; color:#708078; background:#f8faf7; text-align:center; cursor:pointer; }
+    .photo-drop:hover { border-color:#79aa8d; background:#f2f7f2; }
+    .photo-drop .material-symbols-outlined { color:var(--create-green); font-size:29px; }
+    .photo-drop strong { color:#3c5143; font-size:.8rem; }
+    .photo-drop small { font-size:.68rem; }
+    #food-image-preview { display:none; width:100%; max-height:220px; object-fit:cover; border-radius:10px; }
+    .signature-option { padding:14px; border:1px solid #e6dfc9; border-radius:12px; background:#fffaf0; }
+    .signature-option .form-check-label { color:#5d4b28; font-size:.78rem; font-weight:750; }
+    .signature-option .form-text { color:#887a5a; font-size:.68rem; }
+    .price-input-wrap { position:relative; }
+    .price-input-wrap .currency { position:absolute; top:50%; left:13px; transform:translateY(-50%); color:#78847b; font-size:.85rem; }
+    .price-input-wrap input { padding-left:32px; }
+    .price-note { display:flex; gap:9px; padding:11px 12px; border-radius:10px; color:#546357; background:#f3f6f1; font-size:.7rem; line-height:1.5; }
+    .price-note .material-symbols-outlined { color:var(--create-green); font-size:17px; }
+    .create-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:15px 22px; border-top:1px solid #edf1ed; background:#fcfdfb; }
+    .create-save { min-height:43px; padding:0 19px; border:0; border-radius:10px; color:#fff; background:var(--create-green); font-size:.8rem; font-weight:800; }
+    .create-save:hover { color:white; background:#066747; }
+    .create-cancel { color:#66746b; font-size:.77rem; font-weight:700; text-decoration:none; }
+    .create-cancel:hover { color:var(--create-green); }
+    .add-category-button { white-space:nowrap; }
+    @media(max-width:850px) { .create-layout { grid-template-columns:1fr; } }
+    @media(max-width:600px) { .create-title-row { align-items:start; flex-direction:column; } .create-card-head,.create-card-body { padding-inline:16px; } .create-actions { padding-inline:16px; } .create-topline { align-items:start; flex-direction:column; } }
+</style>
+
+<div class="food-create">
+    <div class="create-topline">
+        <div class="create-breadcrumb"><a href="{% url 'management_app:food_management' %}">Food Management</a><span class="mx-2">/</span><span>Add New Food</span></div>
+        <a class="btn btn-sm btn-outline-success rounded-pill px-3" href="{% url 'management_app:food_management' %}"><i class="fa-solid fa-arrow-left me-1"></i> Back to menu</a>
+    </div>
+
+    <div class="create-title-row">
+        <div><p class="create-eyebrow">Menu catalog · New dish</p><h1 class="create-title">Add a new food</h1><p class="create-intro">Add the details your guests need to discover their next favourite.</p></div>
+    </div>
+
+    {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+
+    <form method="POST" enctype="multipart/form-data" id="new-food-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_food">
+        <div class="create-layout">
+            <section class="create-card" aria-labelledby="dish-details-title">
+                <div class="create-card-head"><h2 id="dish-details-title">Dish details</h2><p>Name, category, and a short description for your menu.</p></div>
+                <div class="create-card-body">
+                    <div class="mb-3"><label class="form-label create-label" for="food-name">Food name</label><input id="food-name" type="text" name="food_name" class="form-control create-input" placeholder="e.g. Truffle Thyme Tagliatelle" required></div>
+                    <div class="mb-3"><label class="form-label create-label" for="food-category">Category</label><div class="input-group"><select id="food-category" name="category" class="form-select create-select" required><option value="">Choose a category</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.category_name }}</option>{% endfor %}</select><button type="button" class="btn btn-outline-success add-category-button" data-bs-toggle="modal" data-bs-target="#addCategoryModal"><i class="fa-solid fa-plus me-1"></i>Category</button></div></div>
+                    <div class="mb-4"><label class="form-label create-label" for="food-description">Description</label><textarea id="food-description" name="description" class="form-control create-input" rows="4" placeholder="Describe ingredients, flavour, and how it is prepared"></textarea><div class="create-help">A short description helps guests choose with confidence.</div></div>
+                    <label class="form-label create-label" for="food-image">Food photo</label>
+                    <label class="photo-drop" for="food-image"><img id="food-image-preview" alt="Selected food preview"><span class="material-symbols-outlined" id="photo-upload-icon">add_photo_alternate</span><strong id="photo-upload-title">Choose a dish photo</strong><small id="photo-upload-hint">JPG, PNG, or WebP · clear food photos work best</small></label>
+                    <input id="food-image" type="file" name="food_image" class="visually-hidden" accept="image/*">
+                </div>
+            </section>
+
+            <div class="d-flex flex-column gap-3">
+                <section class="create-card" aria-labelledby="pricing-title">
+                    <div class="create-card-head"><h2 id="pricing-title">Food pricing</h2><p>Set a single price or add portion prices.</p></div>
+                    <div class="create-card-body">
+                        <label class="form-label create-label" for="single-price">Single price</label>
+                        <div class="price-input-wrap mb-3"><span class="currency">₹</span><input id="single-price" type="number" name="single_price" class="form-control create-input" placeholder="0.00" min="0" step="0.01"></div>
+                        <div class="price-note mb-3"><span class="material-symbols-outlined">info</span><span>Enter the customer price. If your menu uses portions, add those prices below too.</span></div>
+                        <div class="row g-2">
+                            <div class="col-4"><label class="form-label create-label" for="quarter-price">Quarter</label><input id="quarter-price" type="number" name="quarter_price" class="form-control create-input" placeholder="₹ 0.00" min="0" step="0.01"></div>
+                            <div class="col-4"><label class="form-label create-label" for="half-price">Half</label><input id="half-price" type="number" name="half_price" class="form-control create-input" placeholder="₹ 0.00" min="0" step="0.01"></div>
+                            <div class="col-4"><label class="form-label create-label" for="full-price">Full</label><input id="full-price" type="number" name="full_price" class="form-control create-input" placeholder="₹ 0.00" min="0" step="0.01"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="create-card" aria-labelledby="signature-title">
+                    <div class="create-card-body">
+                        <div class="signature-option form-check m-0 ps-5"><input class="form-check-input" type="checkbox" name="is_chef_signature" id="is-chef-signature"><label class="form-check-label" for="is-chef-signature" id="signature-title">Chef’s Signature</label><div class="form-text">Feature this dish on the customer home page. It needs a photo, description, and single price.</div></div>
+                    </div>
+                </section>
+
+                <section class="create-card">
+                    <div class="create-actions border-0"><a class="create-cancel" href="{% url 'management_app:food_management' %}">Cancel</a><button type="submit" class="btn create-save"><i class="fa-solid fa-check me-2"></i>Save Food</button></div>
+                </section>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+        <form method="POST" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="add_category">
+            <div class="modal-header"><h2 class="modal-title fs-6 fw-bold" id="addCategoryTitle">Add a category</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body"><label class="form-label fw-semibold" for="new-category-name">Category name</label><input id="new-category-name" type="text" name="category_name" class="form-control mb-3" required placeholder="e.g. Seasonal pasta"><label class="form-label fw-semibold" for="new-category-description">Description</label><textarea id="new-category-description" name="category_description" class="form-control mb-3" rows="2" placeholder="Describe this category"></textarea><label class="form-label fw-semibold" for="new-category-image">Category image</label><input id="new-category-image" type="file" name="category_image" class="form-control" accept="image/*"></div>
+            <div class="modal-footer"><button type="submit" class="btn btn-success">Save Category</button></div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const input = document.getElementById('food-image');
+    const preview = document.getElementById('food-image-preview');
+    const icon = document.getElementById('photo-upload-icon');
+    const title = document.getElementById('photo-upload-title');
+    const hint = document.getElementById('photo-upload-hint');
+    input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+        icon.style.display = 'none';
+        title.textContent = file.name;
+        hint.textContent = 'Photo selected and ready to save';
+    });
+})();
+</script>
+{% endblock %}

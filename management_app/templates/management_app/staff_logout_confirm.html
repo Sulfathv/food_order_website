@@ -1,0 +1,37 @@
+{% extends 'management_app/base.html' %}
+{% block title %}Confirm logout | Verdant Table{% endblock %}
+{% block content %}
+<style>
+    .logout-page{display:grid;min-height:calc(100vh - 150px);place-items:center;padding:18px}
+    .logout-card{width:min(100%,470px);overflow:hidden;border:1px solid #e3ebe4;border-radius:18px;background:#fff;box-shadow:0 14px 38px #193b2c10}
+    .logout-card-head{padding:25px 27px 18px;border-bottom:1px solid #edf1ed;text-align:center}
+    .logout-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:50%;color:#a94e30;background:#fff1eb}
+    .logout-icon .material-symbols-outlined{font-size:25px}
+    .logout-card-head h1{margin:0;font:600 1.65rem Georgia,serif;color:#20352a}
+    .logout-card-head p{margin:7px 0 0;color:#748279;font-size:.82rem;line-height:1.55}
+    .logout-card-body{padding:22px 27px 8px}
+    .logout-account{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:11px 12px;border:1px solid #e8eee8;border-radius:11px;background:#f8faf7}
+    .logout-avatar{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;color:white;background:#087f5b;font-weight:800}
+    .logout-account strong{display:block;color:#2b3d31;font-size:.78rem}.logout-account small{display:block;margin-top:2px;color:#78857c;font-size:.67rem}
+    .logout-label{margin-bottom:7px;color:#36483b;font-size:.74rem;font-weight:750}
+    .logout-input{min-height:44px;border:1px solid #dce7dd;border-radius:10px}
+    .logout-actions{display:flex;justify-content:flex-end;gap:9px;padding:16px 27px 22px}
+    .logout-cancel,.logout-confirm{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:41px;padding:0 14px;border-radius:10px;font-size:.74rem;font-weight:800;text-decoration:none}
+    .logout-cancel{border:1px solid #dce6dd;color:#58675d;background:white}.logout-confirm{border:1px solid #a84b31;color:white;background:#a84b31}
+    .logout-cancel:hover{color:#176446;background:#f5faf5}.logout-confirm:hover{color:white;background:#873b26}
+    @media(max-width:575px){.logout-card-head{padding:22px 19px 16px}.logout-card-body{padding:18px 19px 6px}.logout-actions{padding:13px 19px 19px}.logout-cancel,.logout-confirm{flex:1}}
+</style>
+<main class="logout-page">
+    <section class="logout-card" aria-labelledby="logout-title">
+        <header class="logout-card-head"><span class="logout-icon"><span class="material-symbols-outlined">logout</span></span><h1 id="logout-title">Confirm logout</h1><p>Enter your password to end this staff session securely.</p></header>
+        {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} mx-4 mt-3 mb-0 py-2 small">{{ message }}</div>{% endfor %}{% endif %}
+        <form method="post">{% csrf_token %}
+            <div class="logout-card-body">
+                <div class="logout-account"><span class="logout-avatar">{{ request.user.username|first|upper }}</span><span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Staff account</small></span></div>
+                <label class="form-label logout-label" for="logout-password">Password</label><input class="form-control logout-input" id="logout-password" type="password" name="password" autocomplete="current-password" required autofocus>
+            </div>
+            <div class="logout-actions"><a class="logout-cancel" href="{% url 'management_app:dashboard' %}">Stay signed in</a><button class="logout-confirm" type="submit"><span class="material-symbols-outlined" style="font-size:16px">logout</span>Log out</button></div>
+        </form>
+    </section>
+</main>
+{% endblock %}
